@@ -1,0 +1,8 @@
+node_modules/
+out/
+public/e2/
+public/*.ttf
+src/*_tl.json
+*.mp4
+*.wav
+*.mp3
