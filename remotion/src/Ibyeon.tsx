@@ -1,8 +1,9 @@
 // 골프의 이면 채널 편집 컴포넌트
 // 타임라인: ib_tl.json (ep_build.py <구간들> ib 1.5 → body_tl 형식), 화면 문구: ib_content.json
-// 장면 종류: img / bill / bars / board / line / toc / chat / ppl / rule / vote / end
+// 장면 종류: img / vid / bill / bars / board / line / toc / chat / ppl / rule / vote / end
+// 구역 표시는 "PART 01" (CHAPTER라는 말은 쓰지 않음)
 import React from "react";
-import { AbsoluteFill, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import TL from "./ib_tl.json";
 import CONTENT from "./ib_content.json";
@@ -36,6 +37,21 @@ const Photo: React.FC<{ img: string; keys: Keys; dur: number }> = ({ img, keys, 
   return (
     <AbsoluteFill style={{ backgroundColor: "black", overflow: "hidden" }}>
       <Img src={src(img)} style={{ width: "100%", height: "100%", objectFit: "cover", scale: String(s), translate: `${x}% 0%` }} />
+      <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 32%)" }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------- 실사 영상 클립: 장면 길이에 맞춰 천천히 재생(최소 0.4배), 소리 없음 ----------
+// ep_content.clips[파일] = 클립 길이(초)
+const Clip: React.FC<{ file: string; dur: number }> = ({ file, dur }) => {
+  const frame = useCurrentFrame(); const { fps } = useVideoConfig();
+  const len = (C.clips?.[file] ?? 4) * fps;
+  const rate = Math.max(0.4, Math.min(1, (len - 2) / dur));
+  return (
+    <AbsoluteFill style={{ backgroundColor: "black", overflow: "hidden" }}>
+      <OffthreadVideo src={src(file)} muted playbackRate={rate} style={{ width: "100%", height: "100%", objectFit: "cover",
+        scale: String(interpolate(frame, [0, dur], [1.0, 1.03], clamp)) }} />
       <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 32%)" }} />
     </AbsoluteFill>
   );
@@ -173,7 +189,7 @@ const Toc: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
             const d = 6 + i * 9;
             return (
               <div key={i} style={{ display: "flex", alignItems: "baseline", gap: 26, marginBottom: 16, opacity: fadeIn(frame - d, 6), translate: `${interpolate(frame - d, [0, 10], [-30, 0], clamp)}px 0px` }}>
-                <div style={{ fontSize: 40, fontWeight: 900, color: SKY, letterSpacing: 2 }}>CHAPTER {String(i + 1).padStart(2, "0")}</div>
+                <div style={{ fontSize: 40, fontWeight: 900, color: SKY, letterSpacing: 2 }}>PART {String(i + 1).padStart(2, "0")}</div>
                 <div style={{ fontSize: 58, fontWeight: 900, color: "white" }}>{t}</div>
               </div>
             );
@@ -213,18 +229,18 @@ const Chat: React.FC<{ keys: Keys; dur: number }> = ({ dur }) => {
 };
 
 // ---------- PPL ----------
-const Ppl: React.FC<{ dur: number }> = ({ dur }) => {
+const Ppl: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
-  const P = C.ppl;
+  const P = C.ppl; const k1 = keys[1]?.[0] ?? 4;  // 첫 문장(연결 문장)은 자막만, 둘째 문장에서 브랜드 카드
   return (
     <AbsoluteFill style={{ fontFamily: FONT, justifyContent: "center", alignItems: "center" }}>
       <Bg img={P.bg} dur={dur} dim={0.3} />
       <div style={{ position: "relative", textAlign: "center" }}>
-        <div style={{ fontSize: 70, fontWeight: 800, color: "white", opacity: fadeIn(frame - 4), translate: `0px ${up(frame - 4, fps)}px` }}>{P.l1}</div>
-        <div style={{ fontSize: 104, fontWeight: 900, color: "white", marginTop: 16, opacity: fadeIn(frame - 30), translate: `0px ${up(frame - 30, fps)}px` }}>
+        <div style={{ fontSize: 70, fontWeight: 800, color: "white", opacity: fadeIn(frame - k1), translate: `0px ${up(frame - k1, fps)}px` }}>{P.l1}</div>
+        <div style={{ fontSize: 104, fontWeight: 900, color: "white", marginTop: 16, opacity: fadeIn(frame - k1 - 26), translate: `0px ${up(frame - k1 - 26, fps)}px` }}>
           골프 조인 성공률 <span style={{ color: SKY }}>1위</span> 조인성공</div>
       </div>
-      <div style={{ position: "absolute", right: 60, bottom: 40, fontSize: 30, color: "rgba(255,255,255,0.75)", fontWeight: 600 }}>{P.note}</div>
+      <div style={{ position: "absolute", right: 60, bottom: 40, fontSize: 30, color: "rgba(255,255,255,0.75)", fontWeight: 600, opacity: fadeIn(frame - k1 - 26) }}>{P.note}</div>
     </AbsoluteFill>
   );
 };
@@ -282,11 +298,10 @@ const End: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
     <AbsoluteFill style={{ fontFamily: FONT, justifyContent: "center", alignItems: "center", paddingBottom: 150 }}>
       <Bg img={E.bg} dur={dur} dim={0.42} blur={4} />
       <div style={{ position: "relative", textAlign: "center" }}>
-        <div style={{ fontSize: 40, fontWeight: 900, color: SKY, letterSpacing: 8, opacity: fadeIn(frame) }}>GOLF · BEHIND THE RECEIPT</div>
-        <div style={{ fontSize: 140, fontWeight: 900, color: "white", opacity: fadeIn(frame - 4) }}>{E.name}</div>
-        <div style={{ display: "inline-block", marginTop: 20, backgroundColor: RED, color: "white", fontSize: 54, fontWeight: 900, borderRadius: 60, padding: "14px 56px",
+        <div style={{ fontSize: 110, fontWeight: 900, color: "white", opacity: fadeIn(frame - 4) }}>구독하고 받아 보세요</div>
+        <div style={{ display: "inline-block", marginTop: 30, backgroundColor: RED, color: "white", fontSize: 54, fontWeight: 900, borderRadius: 60, padding: "14px 56px",
           opacity: fadeIn(frame - 10), scale: String(interpolate(s, [0, 1], [0.7, 1])) }}>구독</div>
-        <div style={{ marginTop: 34, fontSize: 56, fontWeight: 800, color: "white", opacity: fadeIn(frame - k1, 10) }}>{E.line}</div>
+        <div style={{ marginTop: 40, fontSize: 72, fontWeight: 900, color: SKY, opacity: fadeIn(frame - k1, 10) }}>{E.line}</div>
       </div>
     </AbsoluteFill>
   );
@@ -307,8 +322,9 @@ const Chapter: React.FC = () => {
   const sc = interpolate(big, [0, 1], [1.6, 1]);
   return (
     <div style={{ position: "absolute", left: 64, top: 52, fontFamily: FONT, transformOrigin: "0% 0%", scale: String(sc),
-      opacity: interpolate(frame, [st, st + 8, en - 6, en], [0, 1, 1, 0], clamp), textShadow: "0 3px 14px rgba(0,0,0,0.7)" }}>
-      <div style={{ fontSize: 34, fontWeight: 900, color: SKY, letterSpacing: 3 }}>CHAPTER {String(CH_KEYS.indexOf(cur) + 1).padStart(2, "0")}</div>
+      opacity: interpolate(frame, [st, st + 8, en - 6, en], [0, 1, 1, 0], clamp), textShadow: "0 3px 14px rgba(0,0,0,0.7)",
+      backgroundColor: "rgba(0,0,0,0.42)", padding: "8px 18px 10px", borderRadius: 6 }}>
+      <div style={{ fontSize: 34, fontWeight: 900, color: SKY, letterSpacing: 3 }}>PART {String(CH_KEYS.indexOf(cur) + 1).padStart(2, "0")}</div>
       <div style={{ fontSize: 52, fontWeight: 900, color: "white", marginTop: -4 }}>{C.chapters[cur]}</div>
     </div>
   );
@@ -342,18 +358,19 @@ const Sub: React.FC<{ text: string; dur: number }> = ({ text, dur }) => {
   );
 };
 
-const NOSUB = ["line", "ppl"];
+const NOSUB = ["line"];
 const node = (s: any) => {
   const a = s.args; const keys = (s.keys ?? [[0, a[1] ?? null]]) as Keys; const dur = s.dur;
   switch (s.type) {
     case "img": return <Photo img={a[0]} keys={keys} dur={dur + XF} />;
+    case "vid": return <Clip file={a[0]} dur={dur + XF} />;
     case "bill": return <Bill name={a[0]} keys={keys} dur={dur} />;
     case "bars": return <Bars name={a[0]} keys={keys} dur={dur} />;
     case "board": return <Board name={a[0]} keys={keys} dur={dur} />;
     case "line": return <Line text={a[0]} img={a[1]} dur={dur} />;
     case "toc": return <Toc keys={keys} dur={dur} />;
     case "chat": return <Chat keys={keys} dur={dur} />;
-    case "ppl": return <Ppl dur={dur} />;
+    case "ppl": return <Ppl keys={keys} dur={dur} />;
     case "rule": return <Rule n={a[0]} dur={dur} />;
     case "vote": return <Vote keys={keys} dur={dur} />;
     case "end": return <End keys={keys} dur={dur} />;
