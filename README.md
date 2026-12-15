@@ -14,13 +14,13 @@ bash <(curl -sL https://raw.githubusercontent.com/lud0914/golf-video-maker/main/
 ```
 이미지·음성·타임라인 JSON·렌더 결과는 저장소에 올리지 않습니다(.gitignore).
 
-## 에피소드 공통 방식 (4편부터)
+## 에피소드 공통 방식
 화면 문구를 코드에 적지 않고 대본 데이터에서 읽습니다. 새 에피소드는 대본 데이터 파일 하나만 쓰면 됩니다.
 
 - `remotion/src/Episode.tsx` — 장면 부품(이미지, 장 커버, 핵심 한 줄, 메신저, 영수증, 늘어나는 줄, 비교, 정리 타일, 셀프 체크, 공유 CTA, 엔딩, 섬네일)
 - `remotion/src/EpPpl.tsx` — 조인성공 PPL. 브랜드 문구 "골프 조인 성공률 1위 / 조인성공"과 단서 "* 내부 회원 조사 결과"는 고정
 - `remotion/src/RootEp.tsx`, `index_ep.ts` — 컴포지션 `EpOpening`, `EpPpl`, `EpBody`, `EpThumb`
-- `scripts/ep_example_script_data.py` — 대본 데이터 예시(4편). `CONTENT`(화면 문구)와 `SEG`(나레이션·장면)만 바꿔 씀
+- `scripts/ep_example_script_data.py` — 대본 데이터 예시. `CONTENT`(화면 문구)와 `SEG`(나레이션·장면)만 바꿔 씀
 - `scripts/ep_build.py` — 타임라인과 나레이션 합본 생성
 - `scripts/ep_check.py` — 나레이션 문장·싱크 자동 검수
 - `scripts/ep_render.sh` — 번들, 확인용 화면, 구간별 렌더, 이어 붙이기

@@ -9,7 +9,6 @@ if [ ! -f ~/rv/src/Root.tsx ] || [ "$FORCE" = 1 ]; then cp -r golf-video-maker/r
 if [ ! -f ~/ep2/align.py ] || [ "$FORCE" = 1 ]; then cp golf-video-maker/scripts/* ~/ep2/; fi
 # 에피소드 공통 부품은 에피소드 내용이 들어 있지 않으므로 항상 최신으로 덮어씀
 cp golf-video-maker/remotion/src/Episode.tsx golf-video-maker/remotion/src/EpPpl.tsx golf-video-maker/remotion/src/RootEp.tsx golf-video-maker/remotion/src/index_ep.ts ~/rv/src/
-cp golf-video-maker/remotion/src/common.tsx ~/rv/src/common.tsx 2>/dev/null || true
 mkdir -p ~/ep
 [ -f ~/rv/public/NotoSansKR.ttf ] || curl -sL -o ~/rv/public/NotoSansKR.ttf "https://github.com/google/fonts/raw/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
 cd ~/rv && [ -d node_modules ] || npm install --no-audit --no-fund

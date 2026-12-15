@@ -1,4 +1,4 @@
-// 에피소드 공통 컴포지션 (4편부터 쓰는 방식). 렌더·미리보기는 src/index_ep.ts를 진입점으로 씁니다.
+// 에피소드 공통 컴포지션 ("요즘 골프 줄였다는 사람" 편부터 쓰는 방식). 렌더·미리보기는 src/index_ep.ts를 진입점으로 씁니다.
 //   EpOpening : 오프닝 (a_tl.json)        EpPpl : 조인성공 PPL (ppl_tl.json)
 //   EpBody    : 본문·정리·셀프 체크·엔딩 (body_tl.json)   EpThumb : 섬네일 1280x720
 // 타임라인 JSON과 ep_content.json은 scripts/ep_build.py가 만듭니다.

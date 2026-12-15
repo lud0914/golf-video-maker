@@ -1,4 +1,4 @@
-# 에피소드 대본 데이터 예시 — 4편 "요즘 골프 줄였다는 사람, 진짜 이유는 따로 있습니다"
+# 에피소드 대본 데이터 예시 — "요즘 골프 줄였다는 사람, 진짜 이유는 따로 있습니다"
 # 새 에피소드는 이 파일을 복사해 CONTENT와 SEG만 바꿉니다.  python3 script_data.py  →  body.json, ep_content.json, nr*.json
 # 그다음: 나레이션 녹음(ba/<구간>.mp3) → align.py → ep_check.py → ep_build.py → ep_render.sh
 #
