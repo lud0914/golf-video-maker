@@ -42,16 +42,24 @@ const Photo: React.FC<{ img: string; keys: Keys; dur: number }> = ({ img, keys, 
   );
 };
 
-// ---------- 실사 영상 클립: 장면 길이에 맞춰 천천히 재생(최소 0.4배), 소리 없음 ----------
-// ep_content.clips[파일] = 클립 길이(초)
+// ---------- 실사 영상 클립: 원래 속도(최소 0.85배)로 재생하고, 장면이 더 길면 클립 마지막 프레임에서 멈춘 채 천천히 확대 ----------
+// 24fps 클립을 0.5배 이하로 늘리면 프레임이 겹쳐 끊겨 보이므로 느린 재생으로 길이를 맞추지 않음
+// ep_content.clips[파일] = 클립 길이(초). 마지막 프레임은 public/<dir>/<파일 이름>_last.jpg
 const Clip: React.FC<{ file: string; dur: number }> = ({ file, dur }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
-  const len = (C.clips?.[file] ?? 4) * fps;
-  const rate = Math.max(0.4, Math.min(1, (len - 2) / dur));
+  const len = (C.clips?.[file] ?? 4) * fps - 2;
+  const rate = Math.max(0.85, Math.min(1, len / dur));
+  const playF = Math.floor(len / rate);
+  const sc = String(interpolate(frame, [0, dur], [1.0, 1.05], clamp));
+  const hold = playF < dur;
   return (
     <AbsoluteFill style={{ backgroundColor: "black", overflow: "hidden" }}>
-      <OffthreadVideo src={src(file)} muted playbackRate={rate} style={{ width: "100%", height: "100%", objectFit: "cover",
-        scale: String(interpolate(frame, [0, dur], [1.0, 1.03], clamp)) }} />
+      {hold ? <Img src={src(file.replace(".mp4", "_last.jpg"))} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", scale: sc }} /> : null}
+      {frame < playF ? (
+        <AbsoluteFill style={{ opacity: hold ? interpolate(frame, [playF - 6, playF], [1, 0], clamp) : 1 }}>
+          <OffthreadVideo src={src(file)} muted playbackRate={rate} style={{ width: "100%", height: "100%", objectFit: "cover", scale: sc }} />
+        </AbsoluteFill>
+      ) : null}
       <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 32%)" }} />
     </AbsoluteFill>
   );
