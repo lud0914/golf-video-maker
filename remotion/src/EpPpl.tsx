@@ -1,6 +1,6 @@
 // 조인성공 PPL (오프닝과 본문 사이): 금색 배너 → 메시지 카드 → 브랜드 카드
 // 나레이션 4문장 기준: 0 배너 문장 / 1 메시지 문장(자막 표시) / 2 슬로건 / 3 브랜드 문구
-// 영상마다 바꾸는 것은 ep_content.json의 ppl = { bg, card: [윗줄, 아랫줄] } 뿐입니다.
+// 영상마다 바꾸는 것은 ep_content.json의 ppl = { bg, card: [윗줄, 아랫줄], bannerTop(선택: 배너가 얼굴을 가릴 때 세로 위치, 기본 70) } 뿐입니다.
 // 브랜드 문구는 모든 영상에서 고정: "골프 조인 성공률 1위 / 조인성공" + 하단 단서 "* 내부 회원 조사 결과"
 import React from "react";
 import { AbsoluteFill, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
@@ -36,7 +36,7 @@ const Kb: React.FC<{ dur: number; banner: number }> = ({ dur, banner }) => {
       <Img src={src(BG)} style={{ width: "100%", height: "100%", objectFit: "cover",
         scale: String(interpolate(frame, [0, dur], [1.04, 1.16], { ...clamp, easing: Easing.inOut(Easing.sin) })) }} />
       <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 30%)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 70, display: "flex", justifyContent: "center",
+      <div style={{ position: "absolute", left: 0, right: 0, top: C.ppl?.bannerTop ?? 70, display: "flex", justifyContent: "center",
         opacity: interpolate(frame, [4, 12, banner, banner + 10], [0, 1, 1, 0], clamp), translate: `0px ${interpolate(b, [0, 1], [-60, 0])}px` }}>
         <div style={{ backgroundColor: GOLD, color: "#1a1a1a", fontSize: 58, fontWeight: 900, borderRadius: 60, padding: "16px 50px", boxShadow: "0 10px 40px rgba(0,0,0,0.4)" }}>{BRAND.banner}</div>
       </div>

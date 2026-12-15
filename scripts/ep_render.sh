@@ -21,9 +21,9 @@ case "$1" in
   part) npx remotion render bundle $3 out/$2_tmp.mp4 --frames=$4-$5 --codec=h264 --crf=18 --muted --concurrency=${6:-1} > out/$2.log 2>&1 \
         && mv out/$2_tmp.mp4 out/$2.mp4 && echo OK-$2 >> out/done.txt || echo FAIL-$2 >> out/done.txt ;;
   join)
+    PD=$(python3 -c "print($(pplf)/30)")   # out으로 들어가기 전에 계산 (src/ 상대 경로)
     cd out; : > list.txt; for f in op ppl $(ls b[0-9]*.mp4 | sed 's/.mp4//' | sort -V); do echo "file '$f.mp4'" >> list.txt; done
     ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy video.mp4          # 다시 인코딩하지 않음
-    PD=$(python3 -c "print($(pplf)/30)")
     ffmpeg -v error -y -i ../public/$DIR/ppl.wav -af "adelay=400|400,apad,atrim=0:$PD" -ar 44100 -ac 2 ppla.wav
     ffmpeg -v error -y -i ../public/$DIR/a.wav -i ppla.wav -i ../public/$DIR/body.wav -filter_complex "[0][1][2]concat=n=3:v=0:a=1" -ar 44100 -ac 2 audio.wav
     ffmpeg -v error -y -i video.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart $2
