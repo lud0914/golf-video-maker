@@ -6,3 +6,6 @@ src/*_tl.json
 *.mp4
 *.wav
 *.mp3
+src/ep_content.json
+bundle/
+public/e*/

@@ -1,5 +1,5 @@
 // 조인성공 PPL (오프닝과 본문 사이, 약 14초)
-// 구성: 금색 배너 "잠깐, 소개해 드릴 곳이 있어요" → 메시지 카드 → 브랜드 카드(원하는 조인이 성사되는 곳 / 조인성사 1등 플랫폼 / 조인성공)
+// 구성: 금색 배너 "잠깐, 소개해 드릴 곳이 있어요" → 메시지 카드 → 브랜드 카드(원하는 조인이 성사되는 곳 / 골프 조인 성공률 1위 / 조인성공, 하단에 "* 내부 회원 조사 결과")
 // 문구는 영상 주제에 맞게 Panel 텍스트와 ppl 나레이션만 바꿔 씁니다. 로고는 넣지 않습니다(1편 홍보형 결정).
 import React from "react";
 import { AbsoluteFill, Easing, Img, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
@@ -70,13 +70,15 @@ const BrandCard: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ height: 3, width: interpolate(ln, [0, 1], [0, 90]), backgroundColor: GOLD }} />
         </div>
         <div style={{ fontSize: 60, fontWeight: 800, color: "white", marginBottom: 4 }}>
-          <Word delay={12}>조인성사</Word><Word delay={16} color={GOLD}>1등</Word><Word delay={20}>플랫폼</Word>
+          <Word delay={12}>골프</Word><Word delay={14}>조인</Word><Word delay={16}>성공률</Word><Word delay={20} color={GOLD}>1위</Word>
         </div>
         <div style={{ fontSize: 190, fontWeight: 900, color: "white", lineHeight: 1.1, letterSpacing: -4, textShadow: "0 10px 40px rgba(0,0,0,0.6)" }}>
           <Word delay={24}>조인성공</Word>
         </div>
         <div style={{ height: 8, width: interpolate(ul, [0, 1], [0, 640]), backgroundColor: GOLD, borderRadius: 4, marginTop: 6 }} />
       </AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, textAlign: "center", color: "rgba(255,255,255,0.78)", fontSize: 28, fontWeight: 500,
+        opacity: interpolate(frame, [12, 22], [0, 1], clamp) }}>* 내부 회원 조사 결과</div>
     </AbsoluteFill>
   );
 };
