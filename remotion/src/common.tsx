@@ -15,13 +15,28 @@ export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as 
 export const src = (f: string) => staticFile("e2/" + f);
 
 // ---------- 자막 (69px, 검은 외곽선 10px, 따옴표 안은 금색) ----------
-const wrap = (t: string, mx = 22) => {
+// 줄바꿈 규칙 (2026-12-16 사용자 지정): 한 줄 22자, 두 줄까지. "\n"을 넣으면 그 자리에서 나눔.
+// 자동으로 나눌 때는 쉼표·마침표 뒤를 먼저 고르고, 두 줄 길이를 비슷하게 맞춤.
+// 숫자와 단위("두 번", "열일곱 타", "한 박자"), 이름과 호칭("윤희 씨"), 꾸미는 말과 받는 말("첫 퍼트", "그 한마디")은 떼지 않음.
+const NUM = /^(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무|서른|마흔|쉰|예순|일흔|여든|아흔|백|천|첫|그|이|저|몇|내|두세|[0-9.,]+[a-zA-Z%]*|.*(하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열|스물|십|백|천))[,.]?$/;
+const UNIT = /^(번|타|홀|박자|개|명|미터|걸음|년|시간|가지|분|초|살|잔|장|사람|씨|m|타를|타입니다)/;
+export const wrap = (t: string, mx = 22) => {
+  if (t.includes("\n")) return t.split("\n");
   if (t.length <= mx) return [t];
-  const sp: number[] = [];
-  for (let i = 0; i < t.length; i++) if (t[i] === " ") sp.push(i);
-  const mid = t.length / 2;
-  const i = sp.reduce((a, b) => (Math.abs(b - mid) < Math.abs(a - mid) ? b : a), sp[0]);
-  return [t.slice(0, i), t.slice(i + 1)];
+  let best = -1, cost = Infinity;
+  for (let i = 1; i < t.length - 1; i++) {
+    if (t[i] !== " ") continue;
+    const a = t.slice(0, i), b = t.slice(i + 1);
+    const pw = a.split(" ").pop() ?? "", nw = b.split(" ")[0] ?? "";
+    let c = Math.abs(a.length - b.length);
+    if (/[,.?!]$/.test(a)) c -= 12;
+    if (NUM.test(pw.replace(/["']/g, "")) && !/[,.?!]$/.test(pw)) c += 100;
+    if (UNIT.test(nw.replace(/["']/g, ""))) c += 100;
+    if (a.length > mx + 1 || b.length > mx + 1) c += 50;
+    if (a.length < 5 || b.length < 5) c += 30;
+    if (c < cost) { cost = c; best = i; }
+  }
+  return best < 0 ? [t] : [t.slice(0, best), t.slice(best + 1)];
 };
 export const Sub: React.FC<{ text: string; dur: number }> = ({ text, dur }) => {
   const frame = useCurrentFrame();
