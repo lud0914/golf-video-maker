@@ -4,6 +4,10 @@
 #   - 아직 녹음이 없는 구간은 예상 길이의 무음 파일과 임시 시간을 만듦
 # 사용법: python3 align.py b c1 c2 ...
 import json, os, re, subprocess, sys
+# 음성 인식이 "파쓰리"를 "파3"처럼 숫자로 적으면 음절 수가 줄어 자막 시각이 밀림 → 세기 전에 읽는 소리로 되돌림
+def READ(w):
+    for a, b in (("파3", "파쓰리"), ("파4", "파포"), ("파5", "파파이브")): w = w.replace(a, b)
+    return w
 from faster_whisper import WhisperModel
 
 SEG = json.load(open('body.json'))
@@ -46,7 +50,7 @@ for k in keys:
     W = [(float(w.start), w.word.strip()) for sg in segs for w in sg.words]
     pos = []; c = 0
     for a, w in W:
-        pos.append((c, a)); c += n(w)
+        pos.append((c, a)); c += n(READ(w))
     TT = sum(n(u) for u in U); res = []; cum = 0
     for u in U:
         st = cum * c / TT
