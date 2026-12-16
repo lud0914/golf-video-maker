@@ -259,7 +259,7 @@ const Rule: React.FC<{ n: number; dur: number }> = ({ n, dur }) => {
   const [a, b] = C.rules[n - 1] as [string, string];
   return (
     <AbsoluteFill style={{ fontFamily: FONT, justifyContent: "center", alignItems: "center", paddingBottom: 150 }}>
-      <Bg img="s19.png" dur={dur} dim={0.3} />
+      <Bg img={C.rulesBg ?? "s19.png"} dur={dur} dim={0.3} />
       <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 60 }}>
         <div style={{ fontSize: 260, fontWeight: 900, color: SKY, lineHeight: 1, opacity: fadeIn(frame), scale: String(interpolate(spring({ frame, fps, config: { damping: 14 } }), [0, 1], [1.3, 1])) }}>{String(n).padStart(2, "0")}</div>
         <div>
@@ -339,7 +339,7 @@ const Chapter: React.FC = () => {
 };
 
 // ---------- 자막: 흰색 굵게 + 검정 외곽선 ----------
-const wrap = (t: string, mx = 24) => {
+const wrap = (t: string, mx = 28) => {
   if (t.length <= mx) return [t];
   const mid = t.length / 2; let best = -1, bs = 1e9;
   for (let i = 1; i < t.length - 1; i++) {
@@ -347,7 +347,7 @@ const wrap = (t: string, mx = 24) => {
     const p = t[i - 1], n = t[i + 1];
     let sc = Math.abs(i - mid);
     if (p === "," || p === ".") sc -= 6;                       // 쉼표·마침표 뒤에서 끊기
-    if (/[0-9만천억]/.test(p) && /[0-9]/.test(n)) sc += 40;   // "24만 2,500원" 같은 숫자는 붙여 둠
+    if (/[0-9만천억여]/.test(p) && /[0-9원곳명년배분%~]/.test(n)) sc += 40;   // "24만 2,500원", "15만 원" 같은 숫자와 단위는 붙여 둠
     if (/^\S{1}( |$)/.test(t.slice(i + 1))) sc += 8;        // 한 글자 낱말을 다음 줄 앞에 혼자 두지 않음
     if (sc < bs) { bs = sc; best = i; }
   }
