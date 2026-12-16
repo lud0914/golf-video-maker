@@ -161,6 +161,15 @@ SEG = {
  ("구독해 두시면 다음 이야기도 받아 보실 수 있습니다.", ["end"]),
 ],
 }
+# 골프 용어 속 숫자는 읽는 소리대로 나레이션에 적고, 화면 자막은 숫자 그대로 둠 (2026-12-16 사용자 지정)
+READ = [("파3", "파쓰리"), ("파4", "파포"), ("파5", "파파이브")]
+for _k, _units in SEG.items():
+    for _i, _u in enumerate(_units):
+        _n = _u[0]
+        for _a, _b in READ: _n = _n.replace(_a, _b)
+        if _n != _u[0]:
+            _sub = _u[2] if len(_u) > 2 else _u[0]
+            _units[_i] = (_n, _u[1], _sub)
 ORDER = ["o", "ppl", "c1", "c2", "c3", "c4", "c5", "r", "s", "e"]
 
 json.dump(SEG, open('body.json', 'w'), ensure_ascii=False)
