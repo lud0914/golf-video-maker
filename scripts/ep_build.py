@@ -45,7 +45,8 @@ def split_sub(t, mx=24):
         i = min(cands, key=lambda q: _score(toks, q, ideal))
         out.append(' '.join(toks[:i])); r = ' '.join(toks[i:])
     out.append(r); return out
-def nn(x): return sum(1 for c in x if '가' <= c <= '힣' or c.isdigit())
+from readko import READ
+def nn(x): x = READ(x); return sum(1 for c in x if '가' <= c <= '힣' or c.isdigit())
 def chunk_times(words, s, e, parts):
     """문장(s~e, 구간 기준 초) 안의 whisper 낱말 시작 시간에 자막 조각 경계를 맞춤"""
     ws = [w for w in words if s - 0.05 <= w[0] < e - 0.05]

@@ -205,7 +205,7 @@ const Toc: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
         </div>
         <div style={{ backgroundColor: "#fbfaf6", borderRadius: 10, padding: "40px 46px", opacity: fadeIn(frame - k1, 8), translate: `0px ${up(frame - k1, fps)}px`,
           boxShadow: "0 24px 60px rgba(0,0,0,0.5)" }}>
-          <div style={{ fontSize: 40, fontWeight: 800, color: "#555" }}>+ 예약 전</div>
+          <div style={{ fontSize: 40, fontWeight: 800, color: "#555" }}>{C.tocTag ?? "+ 실전"}</div>
           <div style={{ fontSize: 64, fontWeight: 900, color: "#111" }}>실전 기준 <span style={{ color: RED }}>3</span></div>
         </div>
       </div>

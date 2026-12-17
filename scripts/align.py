@@ -5,9 +5,7 @@
 # 사용법: python3 -u align.py b c1 c2 ...   (같은 폴더에서 두 개를 동시에 돌리지 말 것: bal.json을 서로 덮어씀)
 import json, os, re, subprocess, sys
 # 음성 인식이 "파쓰리"를 "파3"처럼 숫자로 적으면 음절 수가 줄어 자막 시각이 밀림 → 세기 전에 읽는 소리로 되돌림
-def READ(w):
-    for a, b in (("파3", "파쓰리"), ("파4", "파포"), ("파5", "파파이브")): w = w.replace(a, b)
-    return w
+from readko import READ  # 숫자·영문을 읽는 소리로 바꿔 음절 수를 맞춤 (readko.py)
 from faster_whisper import WhisperModel
 
 SEG = json.load(open('body.json'))
@@ -51,7 +49,7 @@ for k in keys:
     pos = []; c = 0
     for a, w, b in W:
         pos.append((c, a)); c += n(READ(w))
-    TT = sum(n(u) for u in U); res = []; cum = 0
+    TT = sum(n(READ(u)) for u in U); res = []; cum = 0
     gap = lambda q: W[q][0] - W[q - 1][2] if q > 0 else 9
     for u in U:
         st = cum * c / TT
@@ -62,7 +60,7 @@ for k in keys:
             # 앞 낱말이 마침표·물음표로 끝나면 문장 경계일 가능성이 커서 가산점
             b = max(cand, key=lambda q: (gap(q) + (0.5 if q > 0 and W[q - 1][1].endswith(('.', '?', '!')) else 0), -abs(pos[q][0] - st)))
             if gap(b) >= 0.12: j = b
-        res.append({"text": u, "s": round(pos[j][1], 2)}); cum += n(u)
+        res.append({"text": u, "s": round(pos[j][1], 2)}); cum += n(READ(u))
     res[0]["s"] = 0.0; D2 = dur(dst)
     for i in range(len(res)):
         res[i]["e"] = res[i + 1]["s"] if i + 1 < len(res) else D2
