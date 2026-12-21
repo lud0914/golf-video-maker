@@ -89,7 +89,7 @@ export const Phone: React.FC<{ title: string; children: React.ReactNode; bg?: st
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 30 }}>
       <div style={{ width: 500, height: 760, borderRadius: 64, backgroundColor: "#0c0c0e", padding: 14, boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
         translate: `0px ${interpolate(p, [0, 1], [120, 0])}px`, opacity: interpolate(frame, [0, 8], [0, 1], clamp), fontFamily: FONT }}>
-        <div style={{ width: "100%", height: "100%", borderRadius: 52, backgroundColor: bg, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: 52, backgroundColor: bg, overflow: "hidden", display: "flex", flexDirection: "column", wordBreak: "keep-all" }}>
           <div style={{ height: 120, paddingTop: 52, paddingLeft: 28, paddingRight: 28, display: "flex", alignItems: "center", gap: 14,
             backgroundColor: "rgba(255,255,255,0.35)", fontSize: 28, fontWeight: 700, color: "#1d232a" }}>
             <span style={{ fontSize: 34, fontWeight: 400 }}>‹</span>{title}
