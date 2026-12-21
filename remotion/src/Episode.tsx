@@ -219,27 +219,31 @@ const Stage: React.FC<{ children: React.ReactNode; tint?: string }> = ({ childre
 // 영수증: 두 번째 문장 동안 항목이 쌓이고, 세 번째 문장에서 합계가 찍힘. ep_content.receipt = { title, items, totalLabel, total }
 const Receipt: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
-  const R = C.receipt; const items = R.items as string[];
-  const k1 = keys[1]?.[0] ?? 40, k2 = keys[2]?.[0] ?? dur - 40;
+  const R = C.receipt; const items = R.items as any[];
+  const k1 = keys[1]?.[0] ?? 10, k2 = keys[2]?.[0] ?? dur - 30;
   const step = Math.max(8, Math.floor((k2 - k1 - 10) / items.length));
   const up = spring({ frame, fps, config: { damping: 200 } });
-  const tot = spring({ frame: frame - k2, fps, config: { damping: 10, stiffness: 170 } });
+  const tot = spring({ frame: frame - k2 - (R.sum ? 14 : 0), fps, config: { damping: 10, stiffness: 170 } });
   return (
     <Stage>
       <div style={{ width: 860, backgroundColor: "#f7f4ea", borderRadius: 26, padding: "40px 56px 44px", boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
         translate: `0px ${interpolate(up, [0, 1], [80, 0])}px`, opacity: interpolate(frame, [0, 8], [0, 1], clamp) }}>
         <div style={{ fontSize: 34, color: "#8a8268", fontWeight: 800, marginBottom: 14, letterSpacing: 2 }}>{R.title}</div>
-        {items.map((it, i) => {
-          const d = k1 + i * step;
+        {items.map((it: any, i) => {
+          const d = k1 + i * step; const [lab, amt] = Array.isArray(it) ? it : [it, null];
           return (
             <div key={i} style={{ display: "flex", alignItems: "center", borderBottom: "2px dashed #d9d2bd", padding: "16px 4px",
               opacity: interpolate(frame - d, [0, 6], [0, 1], clamp), translate: `${interpolate(frame - d, [0, 8], [-30, 0], clamp)}px 0px` }}>
-              <div style={{ fontSize: 52, fontWeight: 800, color: "#1d232a", flex: 1 }}>{it}</div>
-              <div style={{ fontSize: 50, fontWeight: 900, color: "#b08900" }}>+</div>
+              <div style={{ fontSize: 52, fontWeight: 800, color: "#1d232a", flex: 1 }}>{lab}</div>
+              <div style={{ fontSize: 50, fontWeight: 900, color: amt ? "#1d232a" : "#b08900", fontVariantNumeric: "tabular-nums" }}>{amt ?? "+"}</div>
             </div>
           );
         })}
-        <div style={{ display: "flex", alignItems: "baseline", marginTop: 26, opacity: interpolate(frame - k2, [0, 5], [0, 1], clamp) }}>
+        {R.sum ? <div style={{ display: "flex", alignItems: "baseline", marginTop: 18, opacity: interpolate(frame - k2, [0, 5], [0, 1], clamp) }}>
+          <div style={{ fontSize: 44, fontWeight: 800, color: "#5d6b77", flex: 1 }}>{R.sum[0]}</div>
+          <div style={{ fontSize: 56, fontWeight: 900, color: "#1d232a", fontVariantNumeric: "tabular-nums" }}>{R.sum[1]}</div>
+        </div> : null}
+        <div style={{ display: "flex", alignItems: "baseline", marginTop: 26, opacity: interpolate(frame - k2 - (R.sum ? 14 : 0), [0, 5], [0, 1], clamp) }}>
           <div style={{ fontSize: 50, fontWeight: 900, color: "#1d232a", flex: 1 }}>{R.totalLabel ?? "합계"}</div>
           <div style={{ fontSize: 104, fontWeight: 900, color: RED, fontVariantNumeric: "tabular-nums", scale: String(interpolate(tot, [0, 1], [1.5, 1])), transformOrigin: "100% 60%" }}>{R.total}</div>
         </div>
@@ -287,7 +291,7 @@ const Compare: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
           const s = spring({ frame: frame - t, fps, config: { damping: 12, stiffness: 160 } });
           return (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 34, marginTop: 30, opacity: interpolate(frame - t, [0, 6], [0, 1], clamp), translate: `0px ${interpolate(s, [0, 1], [40, 0])}px` }}>
-              <div style={{ fontSize: 90, fontWeight: 900, color: "#8f9a93" }}>=</div>
+              {P.sym === "" ? null : <div style={{ fontSize: 90, fontWeight: 900, color: "#8f9a93" }}>{P.sym ?? "="}</div>}
               <div style={{ fontSize: 78, fontWeight: 900, color: "white" }}>{label}</div>
               <div style={{ fontSize: 96, fontWeight: 900, color: GOLD, scale: String(1 + 0.06 * Math.sin((frame - t) / 6)) }}>{q}</div>
             </div>
@@ -302,7 +306,8 @@ const Recap: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
   const tiles = C.recap as [string, string][]; const n = tiles.length;
   const t0 = keys[1]?.[0] ?? 30, t1 = (keys.length > 2 ? keys[keys.length - 1][0] : dur - 90) + 6;
-  const W = 520, H = 292, G = 36; const top = Math.min(3, n), bot = n - top;
+  const top = n <= 3 ? n : Math.ceil(n / 2), bot = n - top, G = 36;
+  const W = Math.min(520, Math.floor((1800 - (top - 1) * G) / top)), H = Math.round(W * 0.5625);
   const pos = (i: number) => i < top ? { x: (1920 - (top * W + (top - 1) * G)) / 2 + i * (W + G), y: 70 }
     : { x: (1920 - (bot * W + (bot - 1) * G)) / 2 + (i - top) * (W + G), y: 70 + H + 40 };
   return (
@@ -314,7 +319,7 @@ const Recap: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
             opacity: interpolate(frame - d, [0, 8], [0, 1], clamp), scale: String(interpolate(s, [0, 1], [0.8, 1])), backgroundColor: "#2a1c1c" }}>
             <Img src={src(img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 66, backgroundColor: "rgba(0,0,0,0.78)", display: "flex",
-              alignItems: "center", justifyContent: "center", color: GOLD, fontSize: 38, fontWeight: 800 }}>{String(i + 1).padStart(2, "0")}  {l}</div>
+              alignItems: "center", justifyContent: "center", color: GOLD, fontSize: W < 480 ? 34 : 38, fontWeight: 800 }}>{String(i + 1).padStart(2, "0")}  {l}</div>
           </div>
         );
       })}
@@ -468,19 +473,19 @@ const Rich: React.FC<{ t: string; big: number }> = ({ t, big }) => (
     p.startsWith("[") ? <span key={i} style={{ color: Y }}>{p.slice(1, -1)}</span> :
     p.startsWith("{") ? <span key={i} style={{ color: Y, fontSize: big }}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>)}</>
 );
-export const EpThumb: React.FC<{ img: string; top: string; bottom: string; pos?: string }> = ({ img, top, bottom, pos = "center 25%" }) => {
+export const EpThumb: React.FC<{ img: string; top: string; bottom: string; pos?: string; topSize?: number; bottomSize?: number }> = ({ img, top, bottom, pos = "center 25%", topSize = 74, bottomSize }) => {
   const n = bottom.replace(/[\[\]{}]/g, "").length;
-  const bs = Math.min(118, Math.floor(1190 / Math.max(1, n)));
+  const bs = bottomSize ?? Math.min(118, Math.floor(1190 / Math.max(1, n)));
   return (
     <AbsoluteFill style={{ backgroundColor: "black", fontFamily: FONT }}>
       <Img src={src(img)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos }} />
       <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0) 58%)" }} />
       <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 34 }}>
-        <div style={{ fontSize: 74, fontWeight: 900, color: "white", lineHeight: 1.1, letterSpacing: -1, WebkitTextStroke: "12px black", paintOrder: "stroke fill" }}>
-          <Rich t={top} big={90} />
+        <div style={{ fontSize: topSize, fontWeight: 900, color: "white", lineHeight: 1.1, letterSpacing: -1, WebkitTextStroke: "12px black", paintOrder: "stroke fill" }}>
+          <Rich t={top} big={Math.round(topSize * 1.22)} />
         </div>
         <div style={{ fontSize: bs, fontWeight: 900, color: "white", lineHeight: 1.12, letterSpacing: -2, WebkitTextStroke: "16px black", paintOrder: "stroke fill",
-          textShadow: "0 8px 24px rgba(0,0,0,0.6)" }}>
+          textShadow: "0 8px 24px rgba(0,0,0,0.6)", whiteSpace: "pre-line", textAlign: "center" }}>
           <Rich t={bottom} big={Math.round(bs * 1.17)} />
         </div>
       </AbsoluteFill>
