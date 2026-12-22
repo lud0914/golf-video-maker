@@ -8,7 +8,7 @@
 //   ["moral", 배경, "윗줄|아랫줄"]           핵심 한 줄 (자막 없음, 아랫줄 금색)
 //   ["text", "윗줄|아랫줄", 배경]            연결·정리 카드 (자막 있음)
 //   ["chat", 이름]                          메신저. ep_content.chats[이름]
-//   ["receipt"] ["extras"] ["compare"]      영수증 합계 / 늘어나는 줄 / A = B? 비교
+//   ["receipt"] ["extras"] ["compare", 이름?]  영수증 합계 / 늘어나는 줄 / A = B? 비교 (이름을 주면 ep_content.compares[이름])
 //   ["recap"] ["check"] ["share"] ["end"]   정리 타일 / 셀프 체크 / 단톡방 공유 CTA / 엔딩 카드
 // 같은 장면이 여러 문장에 걸치면 문장 시작 시점이 keys로 들어오고, 그래픽은 그 시점에 맞춰 단계별로 나타납니다.
 import React from "react";
@@ -279,9 +279,9 @@ const Extras: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
   );
 };
 // 비교: 머리말 아래로 문장마다 "= 무엇 ?"이 하나씩. ep_content.compare = { head, rows: [[라벨, 물음표 문구], ...] }
-const Compare: React.FC<{ keys: Keys; dur: number }> = ({ keys, dur }) => {
+const Compare: React.FC<{ keys: Keys; dur: number; name?: string }> = ({ keys, dur, name }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
-  const P = C.compare; const rows = P.rows as [string, string][];
+  const P = (name && C.compares?.[name]) || C.compare; const rows = P.rows as [string, string][];
   return (
     <Stage tint="#1c2433">
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", width: 1200 }}>
@@ -426,7 +426,7 @@ const node = (s: Scene, dur: number) => {
     case "chat": return <Chat name={a[0]} keys={keys} dur={dur} />;
     case "receipt": return <Receipt keys={keys} dur={dur} />;
     case "extras": return <Extras keys={keys} dur={dur} />;
-    case "compare": return <Compare keys={keys} dur={dur} />;
+    case "compare": return <Compare keys={keys} dur={dur} name={a[0]} />;
     case "recap": return <Recap keys={keys} dur={dur} />;
     case "check": return <Check keys={keys} dur={dur} />;
     case "share": return <Share keys={keys} />;
